@@ -1,0 +1,51 @@
+{
+  "name": "create-bio-dev",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Site factory preset — TanStack Solid-Start + Vite + UnoCSS; a workspace ships just index.tsx + plugin config",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    },
+    "./uno": {
+      "types": "./dist/uno.d.ts",
+      "default": "./dist/uno.js"
+    },
+    "./theme.css": "./src/theme.css"
+  },
+  "files": [
+    "dist",
+    "src/theme.css",
+    "async-hooks-stub.js",
+    "template",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "check": "bunx biome lint src"
+  },
+  "peerDependencies": {
+    "@iconify-json/mdi": "^1.2.3",
+    "@tanstack/solid-router": "^1.170.43",
+    "@tanstack/solid-start": "^1.169.5",
+    "@tanstack/solid-start-client": "^1.168.42",
+    "@tanstack/start-server-core": "^1.169.45",
+    "@unocss/preset-typography": "^66.7.5",
+    "solid-js": "^1.9.15",
+    "unocss": "^66.8.1",
+    "vite": "^8.2.2",
+    "vite-plugin-solid": "^2.11.14",
+    "vite-tsconfig-paths": "^6.1.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "typescript": "^7.0.2"
+  }
+}

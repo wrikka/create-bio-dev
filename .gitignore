@@ -1,0 +1,5 @@
+node_modules/
+template/node_modules/
+template/dist/
+template/src/routeTree.gen.ts
+template/.tanstack/

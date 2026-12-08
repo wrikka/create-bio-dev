@@ -1,0 +1,619 @@
+/*
+ * Wrikka theme — light by default, dark via `.dark` on <html>,
+ * auto day-color accent in dark mode.
+ *
+ * The theme class is set by the inline script in __root.tsx before first
+ * paint (localStorage `wrikka-theme`, fallback prefers-color-scheme).
+ * In dark mode the accent (primary) hue also shifts automatically with
+ * the time of day via `[data-daypart]` on <html>.
+ */
+
+:root {
+  /* Light palette — soft neutral surfaces, deep teal accent. */
+  --color-primary: 158 70% 32%;
+  --color-primary-hover: 158 70% 26%;
+  --color-primary-active: 158 70% 38%;
+  --color-primary-foreground: 0 0% 100%;
+
+  --color-secondary: 200 80% 38%;
+  --color-secondary-hover: 200 80% 32%;
+  --color-secondary-active: 200 80% 44%;
+  --color-secondary-foreground: 0 0% 100%;
+
+  --color-success: 142 60% 38%;
+  --color-success-foreground: 0 0% 100%;
+  --color-warning: 32 90% 45%;
+  --color-warning-foreground: 0 0% 100%;
+  --color-destructive: 0 65% 50%;
+  --color-destructive-hover: 0 65% 44%;
+  --color-destructive-active: 0 65% 56%;
+  --color-destructive-foreground: 0 0% 100%;
+
+  --color-background: 220 20% 98%;
+  --color-foreground: 222 30% 14%;
+
+  --color-surface: 0 0% 100%;
+  --color-surface-elevated: 0 0% 100%;
+  --color-surface-foreground: 222 30% 14%;
+
+  --color-muted: 220 16% 92%;
+  --color-muted-foreground: 220 10% 42%;
+
+  --color-accent: 158 55% 92%;
+  --color-accent-hover: 158 55% 88%;
+  --color-accent-foreground: 158 70% 26%;
+
+  --color-border: 220 14% 86%;
+  --color-border-hover: 220 14% 76%;
+  --color-focus: 158 70% 32%;
+  --color-overlay: 222 30% 10%;
+
+  --color-skeleton: 220 16% 92%;
+  --color-skeleton-shine: 220 16% 96%;
+}
+
+/* Dark palette — the original theme, unchanged. */
+html.dark {
+  /* Default = morning (teal) */
+  --color-primary: 158 72% 52%;
+  --color-primary-hover: 158 72% 58%;
+  --color-primary-active: 158 72% 46%;
+  --color-primary-foreground: 160 40% 8%;
+
+  --color-secondary: 190 70% 55%;
+  --color-secondary-hover: 190 70% 61%;
+  --color-secondary-active: 190 70% 49%;
+  --color-secondary-foreground: 190 60% 8%;
+
+  --color-success: 142 71% 52%;
+  --color-success-foreground: 160 40% 8%;
+  --color-warning: 38 92% 60%;
+  --color-warning-foreground: 160 40% 8%;
+  --color-destructive: 0 72% 62%;
+  --color-destructive-hover: 0 72% 68%;
+  --color-destructive-active: 0 72% 56%;
+  --color-destructive-foreground: 0 0% 100%;
+
+  --color-background: 165 14% 6%;
+  --color-foreground: 0 0% 95%;
+
+  --color-surface: 165 14% 6%;
+  --color-surface-elevated: 165 12% 9%;
+  --color-surface-foreground: 0 0% 92%;
+
+  --color-muted: 165 8% 14%;
+  --color-muted-foreground: 165 6% 62%;
+
+  --color-accent: 158 40% 16%;
+  --color-accent-hover: 158 40% 20%;
+  --color-accent-foreground: 158 60% 78%;
+
+  --color-border: 165 8% 16%;
+  --color-border-hover: 165 8% 26%;
+  --color-focus: 158 72% 52%;
+  --color-overlay: 0 0% 0%;
+
+  --color-skeleton: 165 8% 16%;
+  --color-skeleton-shine: 165 8% 20%;
+}
+
+/* Auto day-color — accent shifts with the time of day (dark mode only). */
+html.dark[data-daypart="morning"] {
+  --color-primary: 158 72% 52%;
+  --color-primary-hover: 158 72% 58%;
+  --color-primary-active: 158 72% 46%;
+  --color-accent: 158 40% 16%;
+  --color-accent-foreground: 158 60% 78%;
+  --color-focus: 158 72% 52%;
+}
+
+html.dark[data-daypart="afternoon"] {
+  --color-primary: 32 90% 60%;
+  --color-primary-hover: 32 90% 66%;
+  --color-primary-active: 32 90% 54%;
+  --color-accent: 32 45% 16%;
+  --color-accent-foreground: 32 80% 80%;
+  --color-focus: 32 90% 60%;
+}
+
+html.dark[data-daypart="evening"] {
+  --color-primary: 280 68% 68%;
+  --color-primary-hover: 280 68% 74%;
+  --color-primary-active: 280 68% 62%;
+  --color-accent: 280 40% 17%;
+  --color-accent-foreground: 280 70% 82%;
+  --color-focus: 280 68% 68%;
+}
+
+html.dark[data-daypart="night"] {
+  --color-primary: 245 80% 72%;
+  --color-primary-hover: 245 80% 78%;
+  --color-primary-active: 245 80% 66%;
+  --color-accent: 245 40% 18%;
+  --color-accent-foreground: 245 80% 84%;
+  --color-focus: 245 80% 72%;
+}
+
+/* Weekday accent — the primary hue rotates with the day of week
+ * (data-weekday = Date.getDay(), 0=Sun … 6=Sat). Placed after the
+ * daypart blocks so it wins in dark mode too. */
+
+/* Sun — red */
+html[data-weekday="0"] {
+  --color-primary: 4 75% 32%;
+  --color-primary-hover: 4 75% 26%;
+  --color-primary-active: 4 75% 38%;
+  --color-accent: 4 60% 92%;
+  --color-accent-hover: 4 60% 88%;
+  --color-accent-foreground: 4 75% 26%;
+  --color-focus: 4 75% 32%;
+}
+html.dark[data-weekday="0"] {
+  --color-primary: 4 72% 55%;
+  --color-primary-hover: 4 72% 62%;
+  --color-primary-active: 4 72% 48%;
+  --color-accent: 4 45% 16%;
+  --color-accent-foreground: 4 70% 80%;
+  --color-focus: 4 72% 55%;
+}
+
+/* Mon — orange */
+html[data-weekday="1"] {
+  --color-primary: 25 80% 32%;
+  --color-primary-hover: 25 80% 26%;
+  --color-primary-active: 25 80% 38%;
+  --color-accent: 25 60% 92%;
+  --color-accent-hover: 25 60% 88%;
+  --color-accent-foreground: 25 80% 26%;
+  --color-focus: 25 80% 32%;
+}
+html.dark[data-weekday="1"] {
+  --color-primary: 25 85% 58%;
+  --color-primary-hover: 25 85% 64%;
+  --color-primary-active: 25 85% 52%;
+  --color-accent: 25 45% 16%;
+  --color-accent-foreground: 25 80% 80%;
+  --color-focus: 25 85% 58%;
+}
+
+/* Tue — amber */
+html[data-weekday="2"] {
+  --color-primary: 45 85% 30%;
+  --color-primary-hover: 45 85% 24%;
+  --color-primary-active: 45 85% 36%;
+  --color-accent: 45 60% 92%;
+  --color-accent-hover: 45 60% 88%;
+  --color-accent-foreground: 45 85% 26%;
+  --color-focus: 45 85% 30%;
+}
+html.dark[data-weekday="2"] {
+  --color-primary: 45 90% 55%;
+  --color-primary-hover: 45 90% 61%;
+  --color-primary-active: 45 90% 49%;
+  --color-accent: 45 45% 16%;
+  --color-accent-foreground: 45 80% 80%;
+  --color-focus: 45 90% 55%;
+}
+
+/* Wed — green/teal (near the default) */
+html[data-weekday="3"] {
+  --color-primary: 150 65% 30%;
+  --color-primary-hover: 150 65% 24%;
+  --color-primary-active: 150 65% 36%;
+  --color-accent: 150 55% 92%;
+  --color-accent-hover: 150 55% 88%;
+  --color-accent-foreground: 150 65% 26%;
+  --color-focus: 150 65% 30%;
+}
+html.dark[data-weekday="3"] {
+  --color-primary: 152 65% 50%;
+  --color-primary-hover: 152 65% 56%;
+  --color-primary-active: 152 65% 44%;
+  --color-accent: 152 40% 16%;
+  --color-accent-foreground: 152 60% 78%;
+  --color-focus: 152 65% 50%;
+}
+
+/* Thu — sky blue */
+html[data-weekday="4"] {
+  --color-primary: 200 80% 34%;
+  --color-primary-hover: 200 80% 28%;
+  --color-primary-active: 200 80% 40%;
+  --color-accent: 200 60% 92%;
+  --color-accent-hover: 200 60% 88%;
+  --color-accent-foreground: 200 80% 28%;
+  --color-focus: 200 80% 34%;
+}
+html.dark[data-weekday="4"] {
+  --color-primary: 200 85% 60%;
+  --color-primary-hover: 200 85% 66%;
+  --color-primary-active: 200 85% 54%;
+  --color-accent: 200 45% 17%;
+  --color-accent-foreground: 200 75% 82%;
+  --color-focus: 200 85% 60%;
+}
+
+/* Fri — violet */
+html[data-weekday="5"] {
+  --color-primary: 265 60% 46%;
+  --color-primary-hover: 265 60% 40%;
+  --color-primary-active: 265 60% 52%;
+  --color-accent: 265 55% 94%;
+  --color-accent-hover: 265 55% 90%;
+  --color-accent-foreground: 265 60% 40%;
+  --color-focus: 265 60% 46%;
+}
+html.dark[data-weekday="5"] {
+  --color-primary: 265 70% 66%;
+  --color-primary-hover: 265 70% 72%;
+  --color-primary-active: 265 70% 60%;
+  --color-accent: 265 40% 18%;
+  --color-accent-foreground: 265 70% 82%;
+  --color-focus: 265 70% 66%;
+}
+
+/* Sat — pink */
+html[data-weekday="6"] {
+  --color-primary: 330 70% 44%;
+  --color-primary-hover: 330 70% 38%;
+  --color-primary-active: 330 70% 50%;
+  --color-accent: 330 60% 94%;
+  --color-accent-hover: 330 60% 90%;
+  --color-accent-foreground: 330 70% 38%;
+  --color-focus: 330 70% 44%;
+}
+html.dark[data-weekday="6"] {
+  --color-primary: 330 75% 64%;
+  --color-primary-hover: 330 75% 70%;
+  --color-primary-active: 330 75% 58%;
+  --color-accent: 330 42% 17%;
+  --color-accent-foreground: 330 75% 82%;
+  --color-focus: 330 75% 64%;
+}
+
+* {
+  border-color: hsl(var(--color-border));
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: hsl(var(--color-background));
+  color: hsl(var(--color-foreground));
+  font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Accent transitions when the day-color changes. */
+html,
+html * {
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
+}
+
+/* Homepage motion — hero entrance + scroll reveal. */
+@keyframes rise {
+  from {
+    opacity: 0.001;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Content stays visible during the entrance — opacity floor prevents a
+   blank flash while the staggered animation runs. */
+.hero-el {
+  animation: rise 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+.reveal.is-in .reveal-item {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-el {
+    opacity: 1;
+    animation: none;
+  }
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  html,
+  html * {
+    transition: none;
+  }
+}
+
+/* Shiki syntax highlighting — dark palette */
+.shiki,
+.shiki span {
+  color: var(--shiki-dark, inherit);
+  background-color: var(--shiki-dark-bg, transparent);
+}
+
+/* Markdown content styling */
+.markdown-content {
+  line-height: 1.75;
+  font-size: 1rem;
+}
+
+.markdown-content h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 1.75rem 0 1rem;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+
+.markdown-content h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 1.75rem 0 0.75rem;
+  scroll-margin-top: 5rem;
+}
+
+.markdown-content h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+  scroll-margin-top: 5rem;
+}
+
+.markdown-content p {
+  margin: 0.85rem 0;
+}
+
+.markdown-content ul {
+  margin: 0.85rem 0;
+  padding-left: 1.5rem;
+  list-style-type: disc;
+}
+
+.markdown-content ol {
+  margin: 0.85rem 0;
+  padding-left: 1.5rem;
+  list-style-type: decimal;
+}
+
+.markdown-content ul ul,
+.markdown-content ul ol,
+.markdown-content ol ul,
+.markdown-content ol ol {
+  margin: 0.25rem 0;
+}
+
+.markdown-content ul ul {
+  list-style-type: circle;
+}
+
+.markdown-content li {
+  margin: 0.3rem 0;
+}
+
+.markdown-content li::marker {
+  color: hsl(var(--color-primary));
+}
+
+.markdown-content strong {
+  font-weight: 600;
+  color: hsl(var(--color-foreground));
+}
+
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+
+.markdown-content a {
+  color: hsl(var(--color-primary));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-content a:hover {
+  color: hsl(var(--color-primary-hover));
+}
+
+.markdown-content code {
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  font-size: 0.85em;
+  background: hsl(var(--color-muted));
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+}
+
+.markdown-content pre {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  border: 1px solid hsl(var(--color-border));
+}
+
+.markdown-content pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.markdown-content blockquote {
+  border-left: 3px solid hsl(var(--color-primary));
+  padding-left: 1rem;
+  margin: 1rem 0;
+  color: hsl(var(--color-muted-foreground));
+}
+
+.markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid hsl(var(--color-border));
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-content th {
+  background: hsl(var(--color-muted));
+  font-weight: 500;
+}
+
+.markdown-content hr {
+  border: none;
+  border-top: 1px solid hsl(var(--color-border));
+  margin: 1.75rem 0;
+}
+
+/* Skip link — visible on focus for keyboard users */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--color-primary));
+  color: hsl(var(--color-primary-foreground));
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--color-focus));
+  outline-offset: 2px;
+}
+
+/* Interactive affordance — preflight resets buttons to the default cursor */
+button:not(:disabled),
+summary,
+select,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="switch"],
+[role="option"] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Bookshelf — 3D book that opens on hover (learn landing). */
+.book-scene {
+  perspective: 1400px;
+}
+
+.book {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.book-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px 14px 14px 6px;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.book-front {
+  z-index: 3;
+  transform-origin: left center;
+  box-shadow: 6px 8px 24px rgb(0 0 0 / 0.28);
+  transition:
+    transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 0.7s ease;
+}
+
+.book-scene:hover .book-front,
+.book-scene:focus-visible .book-front {
+  transform: rotateY(-158deg);
+  box-shadow: -6px 8px 24px rgb(0 0 0 / 0.22);
+}
+
+.book-back {
+  z-index: 1;
+  border: 1px solid hsl(var(--color-border));
+  background: hsl(var(--color-surface));
+}
+
+.book-pages {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  right: 0;
+  z-index: 2;
+  width: 10px;
+  border-radius: 0 10px 10px 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    hsl(var(--color-muted)) 0 2px,
+    hsl(var(--color-surface)) 2px 4px
+  );
+  border-left: 1px solid hsl(var(--color-border));
+}
+
+.book-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 12px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(
+    to right,
+    hsl(var(--book-accent, var(--color-primary)) / 0.9),
+    hsl(var(--book-accent, var(--color-primary)) / 0.4)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-front {
+    transition: none;
+  }
+}
