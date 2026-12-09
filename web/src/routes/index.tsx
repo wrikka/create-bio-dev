@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import type { JSX } from "solid-js";
+import { createSignal, type JSX } from "solid-js";
 
 const REPO = "https://github.com/wrikka/create-bio-dev";
 const SITE = "https://create-bio-dev-demo.newkubise.workers.dev";
@@ -35,6 +35,16 @@ const EXPORTS = [
   { path: "create-bio-dev/uno", desc: "bioUnoConfig({ cwd }) — UnoCSS standalone" },
   { path: "create-bio-dev/theme.css", desc: "Token stylesheet — light/dark + daypart accent" },
 ] as const;
+
+const VITE_CONFIG_TEXT = `// vite.config.ts
+import { defineBioDevConfig } from "create-bio-dev/vite";
+
+export default defineBioDevConfig({
+  plugins: [],        // extra Vite plugins go here
+  tanstack: {},       // TanStack Start overrides
+  uno: {},            // UnoCSS overrides
+  port: undefined,
+});`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -74,13 +84,45 @@ function BrowserFrame(props: { url: string; children: JSX.Element }) {
   );
 }
 
-function CodeBlock(props: { label: string; children: JSX.Element }) {
+function CopyBtn(props: { text: string }) {
+  const [ok, setOk] = createSignal(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(props.text);
+      setOk(true);
+      setTimeout(() => setOk(false), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
   return (
-    <BrowserFrame url={props.label}>
+    <button
+      type="button"
+      onClick={copy}
+      aria-label="Copy code"
+      class="grid h-6 w-6 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+    >
+      <span class={ok() ? "i-mdi-check text-sm text-primary" : "i-mdi-content-copy text-sm"} />
+    </button>
+  );
+}
+
+function CodeBlock(props: { label: string; text: string; children: JSX.Element }) {
+  return (
+    <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40">
+      <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+        <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+        <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+        <span class="ml-2 font-mono text-[11px] text-muted-foreground">{props.label}</span>
+        <span class="ml-auto">
+          <CopyBtn text={props.text} />
+        </span>
+      </div>
       <pre class="overflow-x-auto bg-[#0b0f0e] p-5 font-mono text-[13px] leading-relaxed text-emerald-50/90">
         <code>{props.children}</code>
       </pre>
-    </BrowserFrame>
+    </div>
   );
 }
 
@@ -106,25 +148,10 @@ function Home() {
           <span class="i-mdi-flash text-primary" />
           wrikka/create-bio-dev
         </a>
-        <nav class="flex items-center gap-2 text-xs">
-          <a
-            href={DEPLOY_CF}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-ghost px-3 py-1.5"
-          >
-            <span class="i-mdi-cloud-upload-outline" />
-            Cloudflare
-          </a>
-          <a
-            href={DEPLOY_VERCEL}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-ghost px-3 py-1.5"
-          >
-            <VercelMark />
-            Vercel
-          </a>
+        <nav class="flex items-center gap-1 text-xs">
+          <a href="#demo" class="btn-ghost px-3 py-1.5">Demo</a>
+          <a href="#features" class="btn-ghost px-3 py-1.5">Features</a>
+          <a href="#plugin" class="btn-ghost px-3 py-1.5">Plugin</a>
           <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5">
             <span class="i-mdi-github" />
             Star
@@ -133,11 +160,14 @@ function Home() {
       </header>
 
       {/* hero — split: pitch left, live site right */}
-      <section class="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-10 lg:grid-cols-[1fr_1.1fr] lg:pt-16">
+      <section id="demo" class="mx-auto grid max-w-6xl scroll-mt-6 items-center gap-12 px-6 pb-20 pt-10 lg:grid-cols-[1fr_1.1fr] lg:pt-16">
         <div>
           <p class="mb-4 font-mono text-[11px] uppercase tracking-widest text-primary">site factory preset</p>
           <h1 class="heading-1">
-            Ship a <span class="text-primary">bio/dev site</span>
+            Ship a{" "}
+            <span class="bg-gradient-to-r from-primary to-emerald-300 bg-clip-text text-transparent">
+              bio/dev site
+            </span>
             <br />
             in minutes
           </h1>
@@ -165,9 +195,12 @@ function Home() {
               <VercelMark />
               Deploy to Vercel
             </a>
-            <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-5 py-2.5">
-              <span class="i-mdi-github" />
-              GitHub
+            <a href={SITE} target="_blank" rel="noopener noreferrer" class="btn-ghost px-5 py-2.5">
+              <span class="i-mdi-web" />
+              Live demo
+            </a>
+            <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-4 py-2.5" aria-label="GitHub repository">
+              <span class="i-mdi-github text-base" />
             </a>
           </div>
           <div class="mt-8 overflow-hidden rounded-lg border border-border bg-[#0b0f0e]">
@@ -203,7 +236,7 @@ function Home() {
       </section>
 
       {/* features */}
-      <section class="border-t border-border">
+      <section id="features" class="scroll-mt-6 border-t border-border">
         <div class="mx-auto max-w-6xl px-6 py-16">
           <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">features</p>
           <h2 class="text-2xl font-medium tracking-tight text-foreground">Everything wired, nothing to configure</h2>
@@ -222,7 +255,7 @@ function Home() {
       </section>
 
       {/* vite plugin */}
-      <section class="border-t border-border bg-surface/40">
+      <section id="plugin" class="scroll-mt-6 border-t border-border bg-surface/40">
         <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2">
           <div>
             <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">vite plugin</p>
@@ -254,7 +287,7 @@ function Home() {
               </li>
             </ul>
           </div>
-          <CodeBlock label="vite.config.ts">
+          <CodeBlock label="vite.config.ts" text={VITE_CONFIG_TEXT}>
             <>
               <K>import</K> <P>{"{ defineBioDevConfig }"}</P> <K>from</K> <S>"create-bio-dev/vite"</S>
               <P>;</P>
