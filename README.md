@@ -25,6 +25,7 @@ scripts/repo-meta.ts  — pulls repo meta via `gh api` → src/lib/repo-meta.ts
 
 ```bash
 bun add github:wrikka/create-bio-dev   # or the published package name later
+# local dev: bun add file:../create-bio-dev — `prepare` compiles src/ → dist/ on install
 ```
 
 ```ts
