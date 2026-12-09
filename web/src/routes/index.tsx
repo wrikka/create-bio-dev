@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { createSignal, type JSX } from "solid-js";
+import { createSignal, type JSX, onMount } from "solid-js";
 
 const REPO = "https://github.com/wrikka/create-bio-dev";
 const SITE = "https://create-bio-dev-demo.newkubise.workers.dev";
@@ -62,22 +62,6 @@ const C = (props: { children: JSX.Element }) => (
 );
 const P = (props: { children: JSX.Element }) => <span class="text-sky-300">{props.children}</span>;
 
-function BrowserFrame(props: { url: string; children: JSX.Element }) {
-  return (
-    <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40">
-      <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2.5">
-        <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-        <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-        <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span class="ml-3 flex-1 truncate rounded-md bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
-          {props.url}
-        </span>
-      </div>
-      {props.children}
-    </div>
-  );
-}
-
 function CopyBtn(props: { text: string }) {
   const [ok, setOk] = createSignal(false);
   const copy = async () => {
@@ -116,6 +100,80 @@ function CodeBlock(props: { label: string; text: string; children: JSX.Element }
       <pre class="overflow-x-auto bg-[#0b0f0e] p-5 font-mono text-[13px] leading-relaxed text-emerald-50/90">
         <code>{props.children}</code>
       </pre>
+    </div>
+  );
+}
+
+type Device = "desktop" | "tablet" | "mobile";
+
+const DEVICE_MAX: Record<Device, string> = {
+  desktop: "100%",
+  tablet: "768px",
+  mobile: "390px",
+};
+
+const DEVICES: { id: Device; icon: string; label: string }[] = [
+  { id: "desktop", icon: "i-mdi-monitor", label: "Desktop" },
+  { id: "tablet", icon: "i-mdi-tablet", label: "Tablet" },
+  { id: "mobile", icon: "i-mdi-cellphone", label: "Mobile" },
+];
+
+function LiveDemo() {
+  const [device, setDevice] = createSignal<Device>("desktop");
+
+  onMount(() => {
+    const w = window.innerWidth;
+    setDevice(w < 640 ? "mobile" : w < 1024 ? "tablet" : "desktop");
+  });
+
+  return (
+    <div
+      class="mx-auto w-full transition-[max-width] duration-300 ease-out"
+      style={{ "max-width": DEVICE_MAX[device()] }}
+    >
+      <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40">
+        <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
+          <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
+          <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
+          <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
+          <span class="ml-3 flex-1 truncate rounded-md bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
+            create-bio-dev-demo.newkubise.workers.dev
+          </span>
+          <div class="flex items-center gap-0.5 rounded-lg border border-border bg-background/60 p-0.5">
+            {DEVICES.map((d) => (
+              <button
+                type="button"
+                aria-label={`${d.label} preview`}
+                aria-pressed={device() === d.id}
+                onClick={() => setDevice(d.id)}
+                class={`grid h-6 w-7 place-items-center rounded-md transition-colors ${
+                  device() === d.id
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <span class={`${d.icon} text-sm`} />
+              </button>
+            ))}
+          </div>
+          <a
+            href={SITE}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open live demo"
+            class="grid h-6 w-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-primary"
+          >
+            <span class="i-mdi-open-in-new text-sm" />
+          </a>
+        </div>
+        <iframe
+          src={SITE}
+          title="create-bio-dev live demo"
+          loading="lazy"
+          tabIndex={-1}
+          class="pointer-events-none h-[520px] w-full border-0 bg-background"
+        />
+      </div>
     </div>
   );
 }
@@ -210,23 +268,7 @@ function Home() {
           </div>
         </div>
 
-        <a
-          href={SITE}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="block transition-transform hover:-translate-y-1"
-          title="Open live demo"
-        >
-          <BrowserFrame url="create-bio-dev-demo.newkubise.workers.dev">
-            <iframe
-              src={SITE}
-              title="create-bio-dev live demo"
-              loading="lazy"
-              tabIndex={-1}
-              class="pointer-events-none h-[480px] w-full border-0 bg-background"
-            />
-          </BrowserFrame>
-        </a>
+        <LiveDemo />
       </section>
 
       {/* features */}
