@@ -77,6 +77,27 @@ export function defineBioDevConfig(options: BioDevConfigOptions = {}): UserConfi
       port: options.port ?? 5173,
       host: options.host ?? true,
     },
+    environments: {
+      client: {
+        build: {
+          rollupOptions: {
+            output: {
+              // Split large vendor libraries into separate cacheable chunks.
+              // Client-only: applying this to the SSR bundle creates a
+              // circular chunk↔entry import of rolldown runtime helpers
+              // (__exportAll), which crashes worker startup validation.
+              manualChunks(id: string) {
+                if (id.includes("node_modules")) {
+                  if (id.includes("solid-js") || id.includes("@tanstack")) {
+                    return "vendor-solid";
+                  }
+                }
+              },
+            },
+          },
+        },
+      },
+    },
     build: {
       target: "es2022",
       cssCodeSplit: true,

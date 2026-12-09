@@ -8,11 +8,13 @@ const DEPLOY_CF = "https://deploy.workers.cloudflare.com/?url=https://github.com
 const DEPLOY_VERCEL =
   "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwrikka%2Fcreate-bio-dev";
 
+const REPO_URL = "https://github.com/wrikka/create-bio-dev";
+
 const FEATURES = [
   {
     icon: "i-mdi-flash",
     title: "One-line Vite config",
-    body: "defineBioDevConfig() wires TanStack Solid-Start, Solid SSR, router code-splitting, and hydration fixes — consumers add only their routes.",
+    body: "defineBioDevConfig() wires TanStack Solid-Start, Solid SSR, router code-splitting, vendor chunking, and hydration fixes — consumers add only their routes.",
   },
   {
     icon: "i-mdi-palette-outline",
@@ -31,7 +33,15 @@ const FEATURES = [
   },
 ] as const;
 
-const REPO_URL = "https://github.com/wrikka/create-bio-dev";
+const STACK = [
+  "TanStack Solid-Start",
+  "SolidJS",
+  "Vite 8",
+  "UnoCSS",
+  "TypeScript",
+  "Cloudflare Workers",
+  "Bun",
+] as const;
 
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
@@ -159,7 +169,7 @@ function LiveDemo() {
       class="mx-auto w-full transition-[max-width] duration-300 ease-out"
       style={{ "max-width": device() === "desktop" ? "100%" : `${DEVICE_W[device()]}px` }}
     >
-      <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40">
+      <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40 ring-1 ring-primary/10">
         <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
           <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
           <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
@@ -226,35 +236,84 @@ function VercelMark() {
   );
 }
 
-function Home() {
+function RepoMetaLine() {
   return (
-    <main class="min-h-dvh bg-background text-foreground">
-      {/* nav */}
-      <header class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+    <Show when={REPO_META[REPO_URL]}>
+      {(meta) => (
         <a
-          href={REPO}
+          href={REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-primary"
+          class="mt-5 inline-flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-primary"
         >
-          <span class="i-mdi-flash text-primary" />
-          wrikka/create-bio-dev
+          <span class="inline-flex items-center gap-1">
+            <span class="i-mdi-star-outline" />
+            {meta().stars}
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <span class="i-mdi-history" />
+            pushed {timeAgo(meta().pushedAt)}
+          </span>
+          <Show when={meta().release}>
+            {(r) => (
+              <span class="inline-flex items-center gap-1 text-primary">
+                <span class="i-mdi-tag-outline" />
+                {r().tag}
+              </span>
+            )}
+          </Show>
+          <span class="max-w-56 truncate text-muted-foreground/60">↳ {meta().commit}</span>
         </a>
-        <nav class="flex items-center gap-1 text-xs">
-          <a href="#demo" class="btn-ghost px-3 py-1.5">Demo</a>
-          <a href="#features" class="btn-ghost px-3 py-1.5">Features</a>
-          <a href="#customize" class="btn-ghost px-3 py-1.5">Customize</a>
-          <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5">
-            <span class="i-mdi-github" />
-            Star
+      )}
+    </Show>
+  );
+}
+
+function Home() {
+  return (
+    <main class="relative min-h-dvh overflow-x-clip bg-background text-foreground">
+      {/* ambient glow */}
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,var(--color-primary)/0.12,transparent)]"
+      />
+
+      {/* nav */}
+      <header class="sticky top-0 z-10 border-b border-border/60 bg-background/80 backdrop-blur-md">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+          <a
+            href={REPO}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-primary"
+          >
+            <span class="grid h-6 w-6 place-items-center rounded-md bg-primary/15 text-primary">
+              <span class="i-mdi-flash text-sm" />
+            </span>
+            wrikka/create-bio-dev
           </a>
-        </nav>
+          <nav class="flex items-center gap-1 text-xs">
+            <a href="#demo" class="btn-ghost px-3 py-1.5">Demo</a>
+            <a href="#features" class="btn-ghost px-3 py-1.5">Features</a>
+            <a href="#customize" class="btn-ghost px-3 py-1.5">Customize</a>
+            <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5">
+              <span class="i-mdi-github" />
+              Star
+            </a>
+          </nav>
+        </div>
       </header>
 
       {/* hero — split: pitch left, live site right */}
-      <section id="demo" class="mx-auto grid max-w-6xl scroll-mt-6 items-center gap-12 px-6 pb-20 pt-10 lg:grid-cols-[1fr_1.1fr] lg:pt-16">
+      <section id="demo" class="relative mx-auto grid max-w-6xl scroll-mt-6 items-center gap-12 px-6 pb-24 pt-14 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
         <div>
-          <p class="mb-4 font-mono text-[11px] uppercase tracking-widest text-primary">site factory preset</p>
+          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-[11px] text-primary">
+            <span class="relative flex h-1.5 w-1.5">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+              <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+            </span>
+            v0.1.0 · site factory preset
+          </div>
           <h1 class="heading-1">
             Ship a{" "}
             <span class="bg-gradient-to-r from-primary to-emerald-300 bg-clip-text text-transparent">
@@ -266,7 +325,7 @@ function Home() {
           <p class="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground">
             TanStack Solid-Start + Vite + UnoCSS, pre-wired. You write{" "}
             <code class="rounded bg-muted px-1.5 py-0.5 font-mono text-[13px] text-primary">src/routes/*.tsx</code>{" "}
-            — the preset owns plugins, theme, shortcuts, and hydration fixes.
+            — the preset owns config, theme, shortcuts, and hydration fixes.
           </p>
           <div class="mt-8 flex flex-wrap items-center gap-3">
             <a
@@ -295,7 +354,7 @@ function Home() {
               <span class="i-mdi-github text-base" />
             </a>
           </div>
-          <div class="mt-8 overflow-hidden rounded-lg border border-border bg-[#0b0f0e]">
+          <div class="mt-8 max-w-md overflow-hidden rounded-lg border border-border bg-[#0b0f0e]">
             <pre class="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-emerald-100/80"><code>{
               <>
                 <C>{"// vite.config.ts"}</C>
@@ -306,48 +365,35 @@ function Home() {
               </>
             }</code></pre>
           </div>
-          <Show when={REPO_META[REPO_URL]}>
-            {(meta) => (
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-primary"
-              >
-                <span class="inline-flex items-center gap-1">
-                  <span class="i-mdi-star-outline" />
-                  {meta().stars}
-                </span>
-                <span class="inline-flex items-center gap-1">
-                  <span class="i-mdi-history" />
-                  pushed {timeAgo(meta().pushedAt)}
-                </span>
-                <Show when={meta().release}>
-                  {(r) => (
-                    <span class="inline-flex items-center gap-1 text-primary">
-                      <span class="i-mdi-tag-outline" />
-                      {r().tag}
-                    </span>
-                  )}
-                </Show>
-                <span class="max-w-56 truncate text-muted-foreground/60">↳ {meta().commit}</span>
-              </a>
-            )}
-          </Show>
+          <RepoMetaLine />
         </div>
 
         <LiveDemo />
       </section>
 
+      {/* stack strip */}
+      <section class="border-y border-border bg-surface/40">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-4 font-mono text-[11px] uppercase tracking-widest text-muted-foreground/70">
+          {STACK.map((s) => (
+            <span class="flex items-center gap-2">
+              <span class="h-1 w-1 rounded-full bg-primary/50" />
+              {s}
+            </span>
+          ))}
+        </div>
+      </section>
+
       {/* features */}
-      <section id="features" class="scroll-mt-6 border-t border-border">
-        <div class="mx-auto max-w-6xl px-6 py-16">
+      <section id="features" class="scroll-mt-6">
+        <div class="mx-auto max-w-6xl px-6 py-20">
           <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">features</p>
-          <h2 class="text-2xl font-medium tracking-tight text-foreground">Everything wired, nothing to configure</h2>
-          <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 class="max-w-lg text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+            Everything wired, nothing to configure
+          </h2>
+          <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => (
-              <div class="card border border-border bg-surface p-5">
-                <div class="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary">
+              <div class="card group border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+                <div class="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-110">
                   <span class={`${f.icon} text-lg`} />
                 </div>
                 <h3 class="text-sm font-medium text-foreground">{f.title}</h3>
@@ -360,15 +406,17 @@ function Home() {
 
       {/* customize */}
       <section id="customize" class="scroll-mt-6 border-t border-border bg-surface/40">
-        <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2">
+        <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 lg:grid-cols-2">
           <div>
             <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">customize</p>
-            <h2 class="text-2xl font-medium tracking-tight text-foreground">The preset is a starting point — everything is yours to change</h2>
+            <h2 class="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              The preset is a starting point — everything is yours to change
+            </h2>
             <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Routes, plugins, theme tokens, dev port — override any layer without forking the preset. Upstream
-              fixes keep flowing in.
+              Routes, sub-configs, theme tokens, dev port — override any layer without forking the
+              preset. Upstream fixes keep flowing in.
             </p>
-            <ul class="mt-5 space-y-2.5 text-sm text-muted-foreground">
+            <ul class="mt-6 space-y-2.5 text-sm text-muted-foreground">
               <li class="flex items-center gap-2.5">
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <span class="i-mdi-check text-xs" />
@@ -386,7 +434,8 @@ function Home() {
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <span class="i-mdi-check text-xs" />
                 </span>
-                <code class="font-mono text-[13px] text-foreground">port</code> — dev server port
+                <code class="font-mono text-[13px] text-foreground">port</code> /{" "}
+                <code class="font-mono text-[13px] text-foreground">host</code> — dev server
               </li>
               <li class="flex items-center gap-2.5">
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
