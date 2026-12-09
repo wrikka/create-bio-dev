@@ -34,10 +34,14 @@ const VITE_CONFIG_TEXT = `// vite.config.ts
 import { defineBioDevConfig } from "create-bio-dev/vite";
 
 export default defineBioDevConfig({
-  plugins: [],        // extra Vite plugins go here
-  tanstack: {},       // TanStack Start overrides
-  uno: {},            // UnoCSS overrides
-  port: undefined,
+  plugins: [
+    // mdx(),                 // content
+    // @vitejs/plugin-pwa,    // offline support
+    // vite-plugin-sitemap,   // seo
+  ],
+  tanstack: {},             // TanStack Start overrides
+  uno: {},                  // UnoCSS overrides
+  port: undefined,          // dev server port
 });`;
 
 export const Route = createFileRoute("/")({
@@ -106,11 +110,8 @@ function CodeBlock(props: { label: string; text: string; children: JSX.Element }
 
 type Device = "desktop" | "tablet" | "mobile";
 
-const DEVICE_MAX: Record<Device, string> = {
-  desktop: "100%",
-  tablet: "768px",
-  mobile: "390px",
-};
+const DEVICE_W: Record<Device, number> = { desktop: 1280, tablet: 768, mobile: 390 };
+const FRAME_H = 900;
 
 const DEVICES: { id: Device; icon: string; label: string }[] = [
   { id: "desktop", icon: "i-mdi-monitor", label: "Desktop" },
@@ -120,16 +121,33 @@ const DEVICES: { id: Device; icon: string; label: string }[] = [
 
 function LiveDemo() {
   const [device, setDevice] = createSignal<Device>("desktop");
+  const [scale, setScale] = createSignal(1);
+  let box: HTMLDivElement | undefined;
+
+  const updateScale = () => {
+    if (!box) return;
+    // render at the device's real viewport width, scaled to fit the frame
+    setScale(box.clientWidth / DEVICE_W[device()]);
+  };
+
+  const pick = (d: Device) => {
+    setDevice(d);
+    requestAnimationFrame(updateScale);
+  };
 
   onMount(() => {
     const w = window.innerWidth;
     setDevice(w < 640 ? "mobile" : w < 1024 ? "tablet" : "desktop");
+    const ro = new ResizeObserver(updateScale);
+    if (box) ro.observe(box);
+    updateScale();
   });
 
   return (
     <div
+      ref={box}
       class="mx-auto w-full transition-[max-width] duration-300 ease-out"
-      style={{ "max-width": DEVICE_MAX[device()] }}
+      style={{ "max-width": device() === "desktop" ? "100%" : `${DEVICE_W[device()]}px` }}
     >
       <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40">
         <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2">
@@ -145,7 +163,7 @@ function LiveDemo() {
                 type="button"
                 aria-label={`${d.label} preview`}
                 aria-pressed={device() === d.id}
-                onClick={() => setDevice(d.id)}
+                onClick={() => pick(d.id)}
                 class={`grid h-6 w-7 place-items-center rounded-md transition-colors ${
                   device() === d.id
                     ? "bg-primary/15 text-primary"
@@ -166,13 +184,25 @@ function LiveDemo() {
             <span class="i-mdi-open-in-new text-sm" />
           </a>
         </div>
-        <iframe
-          src={SITE}
-          title="create-bio-dev live demo"
-          loading="lazy"
-          tabIndex={-1}
-          class="pointer-events-none h-[520px] w-full border-0 bg-background"
-        />
+        <div class="relative" style={{ height: `${Math.round(FRAME_H * scale())}px` }}>
+          <div
+            class="absolute left-0 top-0 bg-background"
+            style={{
+              width: `${DEVICE_W[device()]}px`,
+              height: `${FRAME_H}px`,
+              transform: `scale(${scale()})`,
+              "transform-origin": "top left",
+            }}
+          >
+            <iframe
+              src={SITE}
+              title="create-bio-dev live demo"
+              loading="lazy"
+              tabIndex={-1}
+              class="h-full w-full border-0"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -337,8 +367,15 @@ function Home() {
               <P>({"{"}</P>
               {"\n  "}
               <S>"plugins"</S>
-              <P>:</P> []<C>{"  // extra Vite plugins go here"}</C>
-              <P>,</P>
+              <P>:</P> [
+              {"\n    "}
+              <C>{"// mdx(),"}</C>
+              {"\n    "}
+              <C>{"// @vitejs/plugin-pwa,"}</C>
+              {"\n    "}
+              <C>{"// vite-plugin-sitemap,"}</C>
+              {"\n  "}
+              <P>],</P>
               {"\n  "}
               <S>"tanstack"</S>
               <P>:</P> {}<C>{"  // TanStack Start overrides"}</C>
