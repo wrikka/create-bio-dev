@@ -64,6 +64,21 @@ export default defineBioDevConfig({
   port: undefined,          // dev server port
 });`;
 
+const VITE_PLUGINS_TEXT = `// vite.config.ts
+import { defineConfig, mergeConfig } from "vite";
+import { defineBioDevConfig } from "create-bio-dev/vite";
+import mdx from "@mdx-js/rollup";
+
+export default defineConfig(() =>
+  mergeConfig(defineBioDevConfig(), {
+    plugins: [
+      mdx(),                    // content
+      // @vitejs/plugin-pwa,   // offline support
+      // vite-plugin-sitemap,  // seo
+    ],
+  }),
+);`;
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -224,6 +239,104 @@ function LiveDemo() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ConfigTabs() {
+  const [tab, setTab] = createSignal<"basic" | "plugins">("basic");
+  const tabs = [
+    { id: "basic" as const, label: "basic" },
+    { id: "plugins" as const, label: "with plugins" },
+  ];
+  return (
+    <div>
+      <div class="mb-3 inline-flex gap-1 rounded-lg border border-border bg-muted/40 p-1">
+        {tabs.map((t) => (
+          <button
+            type="button"
+            onClick={() => setTab(t.id)}
+            aria-pressed={tab() === t.id}
+            class={`rounded-md px-3 py-1 font-mono text-[11px] transition-colors ${
+              tab() === t.id
+                ? "bg-primary/15 text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <Show
+        when={tab() === "basic"}
+        fallback={
+          <CodeBlock label="vite.config.ts" text={VITE_PLUGINS_TEXT}>
+            <>
+              <K>import</K> <P>{"{ defineConfig, mergeConfig }"}</P> <K>from</K> <S>"vite"</S>
+              <P>;</P>
+              {"\n"}
+              <K>import</K> <P>{"{ defineBioDevConfig }"}</P> <K>from</K> <S>"create-bio-dev/vite"</S>
+              <P>;</P>
+              {"\n"}
+              <K>import</K> <P>mdx</P> <K>from</K> <S>"@mdx-js/rollup"</S>
+              <P>;</P>
+              {"\n\n"}
+              <K>export default</K> <P>defineConfig</P>
+              <P>(() =&gt;</P>
+              {"\n  "}
+              <P>mergeConfig</P>
+              <P>(</P>
+              <P>defineBioDevConfig</P>
+              <P>(), {"{"}</P>
+              {"\n    "}
+              <S>"plugins"</S>
+              <P>:</P> [
+              {"\n      "}
+              <P>mdx</P>
+              <P>(),</P>
+              {"\n      "}
+              <C>{"// @vitejs/plugin-pwa,"}</C>
+              {"\n      "}
+              <C>{"// vite-plugin-sitemap,"}</C>
+              {"\n    "}
+              <P>],</P>
+              {"\n  "}
+              <P>{"}"}</P>
+              <P>)</P>
+              <P>,</P>
+              {"\n"}
+              <P>)</P>
+              <P>;</P>
+            </>
+          </CodeBlock>
+        }
+      >
+        <CodeBlock label="vite.config.ts" text={VITE_CONFIG_TEXT}>
+          <>
+            <K>import</K> <P>{"{ defineBioDevConfig }"}</P> <K>from</K> <S>"create-bio-dev/vite"</S>
+            <P>;</P>
+            {"\n\n"}
+            <K>export default</K> <P>defineBioDevConfig</P>
+            <P>({"{"}</P>
+            {"\n  "}
+            <S>"tanstack"</S>
+            <P>:</P> {}<C>{"  // TanStack Start overrides"}</C>
+            <P>,</P>
+            {"\n  "}
+            <S>"uno"</S>
+            <P>:</P> {}<C>{"     // UnoCSS overrides"}</C>
+            <P>,</P>
+            {"\n  "}
+            <S>"port"</S>
+            <P>:</P> <K>undefined</K>
+            <P>,</P>
+            {"\n"}
+            <P>{"}"}</P>
+            <P>)</P>
+            <P>;</P>
+          </>
+        </CodeBlock>
+      </Show>
     </div>
   );
 }
@@ -413,7 +526,7 @@ function Home() {
               The preset is a starting point — everything is yours to change
             </h2>
             <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Routes, sub-configs, theme tokens, dev port — override any layer without forking the
+              Routes, Vite plugins, theme tokens, dev port — override any layer without forking the
               preset. Upstream fixes keep flowing in.
             </p>
             <ul class="mt-6 space-y-2.5 text-sm text-muted-foreground">
@@ -441,35 +554,18 @@ function Home() {
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <span class="i-mdi-check text-xs" />
                 </span>
+                <code class="font-mono text-[13px] text-foreground">plugins</code> — add via{" "}
+                <code class="font-mono text-[13px] text-foreground">mergeConfig</code> in your own vite.config
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+                  <span class="i-mdi-check text-xs" />
+                </span>
                 <code class="font-mono text-[13px] text-foreground">theme.css</code> — colors, tokens, dark mode
               </li>
             </ul>
           </div>
-          <CodeBlock label="vite.config.ts" text={VITE_CONFIG_TEXT}>
-            <>
-              <K>import</K> <P>{"{ defineBioDevConfig }"}</P> <K>from</K> <S>"create-bio-dev/vite"</S>
-              <P>;</P>
-              {"\n\n"}
-              <K>export default</K> <P>defineBioDevConfig</P>
-              <P>({"{"}</P>
-              {"\n  "}
-              <S>"tanstack"</S>
-              <P>:</P> {}<C>{"  // TanStack Start overrides"}</C>
-              <P>,</P>
-              {"\n  "}
-              <S>"uno"</S>
-              <P>:</P> {}<C>{"     // UnoCSS overrides"}</C>
-              <P>,</P>
-              {"\n  "}
-              <S>"port"</S>
-              <P>:</P> <K>undefined</K>
-              <P>,</P>
-              {"\n"}
-              <P>{"}"}</P>
-              <P>)</P>
-              <P>;</P>
-            </>
-          </CodeBlock>
+          <ConfigTabs />
         </div>
       </section>
 
