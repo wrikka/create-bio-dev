@@ -12,24 +12,34 @@ const REPO_URL = "https://github.com/wrikka/create-bio-dev";
 
 const FEATURES = [
   {
-    icon: "i-mdi-flash",
-    title: "One-line Vite config",
-    body: "defineBioDevConfig() wires TanStack Solid-Start, Solid SSR, router code-splitting, vendor chunking, and hydration fixes — consumers add only their routes.",
+    icon: "i-mdi-account-circle-outline",
+    title: "Profile card",
+    body: "Cover, avatar, bio, follower/repo stats, and Follow/Donate links — the identity block every bio site needs, already laid out.",
   },
   {
-    icon: "i-mdi-palette-outline",
-    title: "Shared UnoCSS theme",
-    body: "Wind4 dark-class, MDI icons, typography preset, Wrikka token palette, and card/btn shortcuts injected automatically.",
+    icon: "i-mdi-filter-variant",
+    title: "Filterable projects",
+    body: "Category chips (Product / Tool / Lib) narrow the grid instantly — swap the labels and data in one array.",
   },
   {
-    icon: "i-mdi-shield-check-outline",
-    title: "Hydration-safe by default",
-    body: "node:async_hooks browser polyfill and optimizeDeps exclusions baked in — no FOUC, no broken hydration, no full reloads.",
+    icon: "i-mdi-view-grid-outline",
+    title: "Grid & list views",
+    body: "Readers toggle between a card grid and a compact list — list rows surface latest commit + release tag per project.",
+  },
+  {
+    icon: "i-mdi-github",
+    title: "Live repo meta",
+    body: "Stars, last push, latest commit message, and release tags pulled from the GitHub API at build time via scripts/repo-meta.ts.",
+  },
+  {
+    icon: "i-mdi-weather-night",
+    title: "Dark mode built in",
+    body: "Class-based dark theme with a daypart accent — colors, tokens, and shortcuts live in theme.css, yours to restyle.",
   },
   {
     icon: "i-mdi-cloud-outline",
-    title: "Cloudflare-ready SSR",
-    body: "Same stack that runs wrikka.com — Vite build outputs dist/client + dist/server for Workers deploys.",
+    title: "Edge SSR on Workers",
+    body: "SSR + static assets deploy straight to Cloudflare Workers — wrangler.toml included, one command to production.",
   },
 ] as const;
 
@@ -503,7 +513,7 @@ function Home() {
           <h2 class="max-w-lg text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
             Everything wired, nothing to configure
           </h2>
-          <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <div class="card group border border-border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
                 <div class="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary transition-transform duration-200 group-hover:scale-110">
