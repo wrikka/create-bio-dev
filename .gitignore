@@ -7,3 +7,4 @@ web/dist/
 web/.tanstack/
 web/src/routeTree.gen.ts
 dist-preset/
+*.tgz
