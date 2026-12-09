@@ -2,12 +2,11 @@
   "name": "create-bio-dev",
   "version": "0.1.0",
   "type": "module",
-  "private": true,
   "description": "Bio/dev site starter \u2014 TanStack Solid-Start + Vite + UnoCSS preset; the repo root IS the site",
   "exports": {
-    ".": "./dist/index.js",
-    "./vite": "./dist/vite.js",
-    "./uno": "./dist/uno.js",
+    ".": "./dist-preset/index.js",
+    "./vite": "./dist-preset/vite.js",
+    "./uno": "./dist-preset/uno.js",
     "./theme.css": "./src/theme.css"
   },
   "scripts": {
@@ -39,5 +38,22 @@
     "typescript": "^7.0.2",
     "vite": "^8.2.2",
     "wrangler": "^4.172.1"
-  }
+  },
+  "files": [
+    "dist-preset",
+    "src/theme.css"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wrikka/create-bio-dev.git"
+  },
+  "keywords": [
+    "vite",
+    "tanstack",
+    "solid",
+    "unocss",
+    "bio-site",
+    "cloudflare-workers"
+  ],
+  "license": "MIT"
 }

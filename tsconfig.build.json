@@ -3,8 +3,10 @@
   "compilerOptions": {
     "noEmit": false,
     "declaration": true,
-    "outDir": "dist",
+    "outDir": "dist-preset",
     "rootDir": "src"
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts"
+  ]
 }
