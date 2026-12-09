@@ -5,9 +5,9 @@
   "private": true,
   "description": "Bio/dev site starter \u2014 TanStack Solid-Start + Vite + UnoCSS preset; the repo root IS the site",
   "exports": {
-    ".": "./src/index.ts",
-    "./vite": "./src/vite.ts",
-    "./uno": "./src/uno.ts",
+    ".": "./dist/index.js",
+    "./vite": "./dist/vite.js",
+    "./uno": "./dist/uno.js",
     "./theme.css": "./src/theme.css"
   },
   "scripts": {
@@ -19,7 +19,8 @@
     "check": "bunx biome lint src",
     "deploy": "bun run meta:refresh && bun run build && wrangler deploy",
     "deploy:staging": "bun run meta:refresh && bun run build && wrangler deploy --env staging",
-    "meta:refresh": "bun scripts/repo-meta.ts"
+    "meta:refresh": "bun scripts/repo-meta.ts",
+    "prepare": "bun run build:preset"
   },
   "dependencies": {
     "@tanstack/solid-router": "^1.170.43",
