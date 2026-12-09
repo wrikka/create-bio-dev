@@ -3,12 +3,31 @@ import type { JSX } from "solid-js";
 
 const REPO = "https://github.com/wrikka/create-bio-dev";
 const SITE = "https://create-bio-dev-demo.newkubise.workers.dev";
+const DEPLOY_CF = "https://deploy.workers.cloudflare.com/?url=https://github.com/wrikka/create-bio-dev";
+const DEPLOY_VERCEL =
+  "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwrikka%2Fcreate-bio-dev";
 
 const FEATURES = [
-  { icon: "i-mdi-flash", title: "One-line config", desc: "defineBioDevConfig() wires plugins, SSR, theme, and hydration fixes." },
-  { icon: "i-mdi-palette-outline", title: "Shared theme", desc: "UnoCSS Wind4 + Wrikka tokens + shortcuts, injected automatically." },
-  { icon: "i-mdi-shield-check-outline", title: "Hydration-safe", desc: "async_hooks polyfill baked in — no FOUC, no broken hydration." },
-  { icon: "i-mdi-cloud-outline", title: "Workers-ready", desc: "dist/client + dist/server output, deploys to Cloudflare unchanged." },
+  {
+    icon: "i-mdi-flash",
+    title: "One-line Vite config",
+    body: "defineBioDevConfig() wires TanStack Solid-Start, Solid SSR, router code-splitting, and hydration fixes — consumers add only their routes.",
+  },
+  {
+    icon: "i-mdi-palette-outline",
+    title: "Shared UnoCSS theme",
+    body: "Wind4 dark-class, MDI icons, typography preset, Wrikka token palette, and card/btn shortcuts injected automatically.",
+  },
+  {
+    icon: "i-mdi-shield-check-outline",
+    title: "Hydration-safe by default",
+    body: "node:async_hooks browser polyfill and optimizeDeps exclusions baked in — no FOUC, no broken hydration, no full reloads.",
+  },
+  {
+    icon: "i-mdi-cloud-outline",
+    title: "Cloudflare-ready SSR",
+    body: "Same stack that runs wrikka.com — Vite build outputs dist/client + dist/server for Workers deploys.",
+  },
 ] as const;
 
 const EXPORTS = [
@@ -31,6 +50,14 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+/* syntax-highlight atoms */
+const K = (props: { children: JSX.Element }) => <span class="text-primary">{props.children}</span>;
+const S = (props: { children: JSX.Element }) => <span class="text-amber-300">{props.children}</span>;
+const C = (props: { children: JSX.Element }) => (
+  <span class="text-emerald-100/40">{props.children}</span>
+);
+const P = (props: { children: JSX.Element }) => <span class="text-sky-300">{props.children}</span>;
+
 function BrowserFrame(props: { url: string; children: JSX.Element }) {
   return (
     <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40">
@@ -44,6 +71,24 @@ function BrowserFrame(props: { url: string; children: JSX.Element }) {
       </div>
       {props.children}
     </div>
+  );
+}
+
+function CodeBlock(props: { label: string; children: JSX.Element }) {
+  return (
+    <BrowserFrame url={props.label}>
+      <pre class="overflow-x-auto bg-[#0b0f0e] p-5 font-mono text-[13px] leading-relaxed text-emerald-50/90">
+        <code>{props.children}</code>
+      </pre>
+    </BrowserFrame>
+  );
+}
+
+function VercelMark() {
+  return (
+    <svg viewBox="0 0 76 65" class="h-3.5 w-3.5 fill-current" aria-hidden="true">
+      <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+    </svg>
   );
 }
 
@@ -61,10 +106,30 @@ function Home() {
           <span class="i-mdi-flash text-primary" />
           wrikka/create-bio-dev
         </a>
-        <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5 text-xs">
-          <span class="i-mdi-github" />
-          Star
-        </a>
+        <nav class="flex items-center gap-2 text-xs">
+          <a
+            href={DEPLOY_CF}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost px-3 py-1.5"
+          >
+            <span class="i-mdi-cloud-upload-outline" />
+            Cloudflare
+          </a>
+          <a
+            href={DEPLOY_VERCEL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ghost px-3 py-1.5"
+          >
+            <VercelMark />
+            Vercel
+          </a>
+          <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5">
+            <span class="i-mdi-github" />
+            Star
+          </a>
+        </nav>
       </header>
 
       {/* hero — split: pitch left, live site right */}
@@ -82,18 +147,39 @@ function Home() {
             — the preset owns plugins, theme, shortcuts, and hydration fixes.
           </p>
           <div class="mt-8 flex flex-wrap items-center gap-3">
-            <a href={`${REPO}#use`} class="btn-primary px-6 py-2.5">
-              <span class="i-mdi-rocket-launch-outline" />
-              Get started
+            <a
+              href={DEPLOY_CF}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-primary px-6 py-2.5"
+            >
+              <span class="i-mdi-cloud-upload-outline" />
+              Deploy to Cloudflare
             </a>
-            <a href={SITE} target="_blank" rel="noopener noreferrer" class="btn-secondary px-6 py-2.5">
-              <span class="i-mdi-web" />
-              Live demo
+            <a
+              href={DEPLOY_VERCEL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary px-6 py-2.5"
+            >
+              <VercelMark />
+              Deploy to Vercel
+            </a>
+            <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-5 py-2.5">
+              <span class="i-mdi-github" />
+              GitHub
             </a>
           </div>
           <div class="mt-8 overflow-hidden rounded-lg border border-border bg-[#0b0f0e]">
-            <pre class="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-emerald-100/80"><code>{`// vite.config.ts
-export default defineBioDevConfig();`}</code></pre>
+            <pre class="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-emerald-100/80"><code>{
+              <>
+                <C>{"// vite.config.ts"}</C>
+                {"\n"}
+                <K>export default</K> <P>defineBioDevConfig</P>
+                <P>()</P>
+                <P>;</P>
+              </>
+            }</code></pre>
           </div>
         </div>
 
@@ -116,42 +202,100 @@ export default defineBioDevConfig();`}</code></pre>
         </a>
       </section>
 
-      {/* features — quiet spec row */}
+      {/* features */}
       <section class="border-t border-border">
-        <div class="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          {FEATURES.map((f) => (
-            <div class="px-6 py-8">
-              <span class={`${f.icon} text-xl text-primary`} />
-              <h3 class="mt-3 text-sm font-medium text-foreground">{f.title}</h3>
-              <p class="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* quickstart + exports */}
-      <section class="mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-2">
-        <div>
-          <h2 class="text-2xl font-medium tracking-tight text-foreground">Three commands</h2>
-          <div class="mt-6 overflow-hidden rounded-xl border border-border bg-[#0b0f0e]">
-            <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-emerald-100/90"><code>{`$ cp -r create-bio-dev/template my-site
-$ cd my-site
-$ bun add ../../opensource/create-bio-dev
-$ bun install && bun run dev
-
-  ➜  Local:   http://localhost:3000/`}</code></pre>
-          </div>
-        </div>
-        <div>
-          <h2 class="text-2xl font-medium tracking-tight text-foreground">Exports</h2>
-          <div class="mt-6 divide-y divide-border overflow-hidden rounded-xl border border-border">
-            {EXPORTS.map((e) => (
-              <div class="bg-surface px-5 py-4">
-                <code class="block font-mono text-xs text-primary">{e.path}</code>
-                <span class="mt-1 block text-xs text-muted-foreground">{e.desc}</span>
+        <div class="mx-auto max-w-6xl px-6 py-16">
+          <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">features</p>
+          <h2 class="text-2xl font-medium tracking-tight text-foreground">Everything wired, nothing to configure</h2>
+          <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((f) => (
+              <div class="card border border-border bg-surface p-5">
+                <div class="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-primary/10 text-primary">
+                  <span class={`${f.icon} text-lg`} />
+                </div>
+                <h3 class="text-sm font-medium text-foreground">{f.title}</h3>
+                <p class="mt-1 text-[13px] leading-relaxed text-muted-foreground">{f.body}</p>
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* vite plugin */}
+      <section class="border-t border-border bg-surface/40">
+        <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2">
+          <div>
+            <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">vite plugin</p>
+            <h2 class="text-2xl font-medium tracking-tight text-foreground">One plugin call, full stack</h2>
+            <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+              <code class="font-mono text-primary">defineBioDevConfig()</code> returns a complete Vite config —
+              TanStack Start plugin, Solid JSX, SSR build, UnoCSS, hydration fixes. Every option is optional; add
+              your own Vite plugins through <code class="font-mono text-primary">plugins</code>.
+            </p>
+            <ul class="mt-5 space-y-2 text-sm text-muted-foreground">
+              <li class="flex items-center gap-2.5">
+                <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+                  <span class="i-mdi-check text-xs" />
+                </span>
+                <code class="font-mono text-[13px] text-foreground">plugins</code> — extra Vite plugins (mdx, pwa, …)
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+                  <span class="i-mdi-check text-xs" />
+                </span>
+                <code class="font-mono text-[13px] text-foreground">tanstack</code> /{" "}
+                <code class="font-mono text-[13px] text-foreground">uno</code> — override sub-configs
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+                  <span class="i-mdi-check text-xs" />
+                </span>
+                <code class="font-mono text-[13px] text-foreground">port</code> — dev server port
+              </li>
+            </ul>
+          </div>
+          <CodeBlock label="vite.config.ts">
+            <>
+              <K>import</K> <P>{"{ defineBioDevConfig }"}</P> <K>from</K> <S>"create-bio-dev/vite"</S>
+              <P>;</P>
+              {"\n\n"}
+              <K>export default</K> <P>defineBioDevConfig</P>
+              <P>({"{"}</P>
+              {"\n  "}
+              <S>"plugins"</S>
+              <P>:</P> []<C>{"  // extra Vite plugins go here"}</C>
+              <P>,</P>
+              {"\n  "}
+              <S>"tanstack"</S>
+              <P>:</P> {}<C>{"  // TanStack Start overrides"}</C>
+              <P>,</P>
+              {"\n  "}
+              <S>"uno"</S>
+              <P>:</P> {}<C>{"     // UnoCSS overrides"}</C>
+              <P>,</P>
+              {"\n  "}
+              <S>"port"</S>
+              <P>:</P> <K>undefined</K>
+              <P>,</P>
+              {"\n"}
+              <P>{"}"}</P>
+              <P>)</P>
+              <P>;</P>
+            </>
+          </CodeBlock>
+        </div>
+      </section>
+
+      {/* exports */}
+      <section class="mx-auto max-w-6xl px-6 py-16">
+        <h2 class="text-2xl font-medium tracking-tight text-foreground">Three exports</h2>
+        <div class="mt-6 max-w-3xl divide-y divide-border overflow-hidden rounded-xl border border-border">
+          {EXPORTS.map((e) => (
+            <div class="bg-surface px-5 py-4">
+              <code class="block font-mono text-xs text-primary">{e.path}</code>
+              <span class="mt-1 block text-xs text-muted-foreground">{e.desc}</span>
+            </div>
+          ))}
         </div>
       </section>
 
