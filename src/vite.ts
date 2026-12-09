@@ -20,7 +20,7 @@ export interface BioDevConfigOptions {
 }
 
 const asyncHooksStub = fileURLToPath(
-  new URL("../async-hooks-stub.js", import.meta.url),
+  new URL("./async-hooks-stub.js", import.meta.url),
 );
 
 /**

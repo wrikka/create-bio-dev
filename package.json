@@ -22,7 +22,6 @@
   "files": [
     "dist",
     "src/theme.css",
-    "async-hooks-stub.js",
     "template",
     "README.md"
   ],

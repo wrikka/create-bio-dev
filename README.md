@@ -50,6 +50,7 @@ src/
   theme.css          — CSS custom-property tokens
   async-hooks-stub.ts— client stub for node:async_hooks
 template/            — copy this to start a site; only routes/*.tsx is yours
+web/                 — this preset's own site (create-bio-dev landing page), deployed to Workers
 ```
 
 ## Rules for consumers
