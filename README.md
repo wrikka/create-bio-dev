@@ -2,7 +2,9 @@
 
 Site factory preset for bio/dev sites — TanStack Solid-Start + Vite + UnoCSS + Cloudflare-ready SSR. A consumer workspace ships **just `src/routes/*.tsx` + a one-line `vite.config.ts`**; the preset owns the plugins, theme, shortcuts, and hydration fixes.
 
-Extracted from `wrikka-com` — the same stack that runs wrikka.com.
+Extracted from `wrikka-com` — the same stack that runs [wrikka.com](https://wrikka.com).
+
+**Live:** [landing page](https://create-bio-dev.newkubise.workers.dev) · [demo site](https://create-bio-dev-demo.newkubise.workers.dev) (the template deployed as-is)
 
 ## Use
 
@@ -20,9 +22,26 @@ That's it. `vite.config.ts` is already wired:
 import { defineBioDevConfig } from "create-bio-dev/vite";
 
 export default defineBioDevConfig({
-  // plugins: [mdx()],   // extra Vite plugins go here
+  plugins: [
+    // mdx(),                 // content
+    // @vitejs/plugin-pwa,    // offline support
+    // vite-plugin-sitemap,   // seo
+  ],
+  tanstack: {},             // TanStack Start overrides
+  uno: {},                  // UnoCSS overrides
+  port: undefined,          // dev server port
 });
 ```
+
+## Customize
+
+Everything is yours to change — the preset is a starting point, not a cage:
+
+- `src/routes/*.tsx` — your pages & layouts (file-based routing)
+- `plugins` — add any Vite plugins (mdx, pwa, sitemap, …)
+- `tanstack` / `uno` — override the sub-configs
+- `port` — dev server port
+- `theme.css` — colors, tokens, dark mode
 
 ## What the preset gives you
 
@@ -33,6 +52,7 @@ export default defineBioDevConfig({
 | `node:async_hooks` client polyfill + `optimizeDeps` hydration exclusions | baked in, don't touch |
 | Theme tokens (light/dark, daypart accent) | `import "create-bio-dev/theme.css"` in `client.tsx` |
 | Fonts (Noto Sans Thai + JetBrains Mono), dark bootstrap, SEO head shape | `template/src/routes/__root.tsx` |
+| `wrangler.toml` — deploys to Cloudflare Workers as-is | `template/wrangler.toml` |
 
 ## Exports
 
@@ -45,12 +65,13 @@ export default defineBioDevConfig({
 
 ```
 src/
-  vite.ts            — defineBioDevConfig (the preset)
-  uno.ts             — bioUnoConfig (shared UnoCSS config)
-  theme.css          — CSS custom-property tokens
-  async-hooks-stub.ts— client stub for node:async_hooks
-template/            — copy this to start a site; only routes/*.tsx is yours
-web/                 — this preset's own site (create-bio-dev landing page), deployed to Workers
+  vite.ts             — defineBioDevConfig (the preset)
+  uno.ts              — bioUnoConfig (shared UnoCSS config)
+  theme.css           — CSS custom-property tokens
+  async-hooks-stub.ts — client stub for node:async_hooks
+template/             — copy this to start a site; only routes/*.tsx is yours
+  wrangler.toml       — Workers deploy config (demo: create-bio-dev-demo)
+web/                  — this preset's own landing page, deployed to Workers
 ```
 
 ## Rules for consumers
