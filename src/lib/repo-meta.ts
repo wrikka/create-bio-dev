@@ -14,20 +14,26 @@ export const REPO_META: Record<string, RepoMeta> = {
     pushedAt: "2026-12-09T12:02:04Z",
     commit: "feat: add create-bio-dev card to project grid",
   },
+  "https://github.com/wrikka/ui": {
+    stars: 0,
+    pushedAt: "2026-11-16T16:21:21Z",
+    commit: "feat(ui): ComponentSpec coverage for all 13 categories (978 specs)",
+    release: { tag: "v0.0.1", publishedAt: "2026-09-02T12:34:52Z" },
+  },
   "https://github.com/wrikka/wrikka-docs": {
     stars: 0,
     pushedAt: "2026-11-27T16:43:33Z",
     commit: "fix(showcase): point unocss-theme-validator at apps/tools + refresh dev data",
   },
+  "https://github.com/wrikka/create-bio-dev": {
+    stars: 0,
+    pushedAt: "2026-12-09T17:56:34Z",
+    commit: "feat: vendor chunking in preset + landing page refresh",
+  },
   "https://github.com/wrikka/vite-devtools": {
     stars: 0,
     pushedAt: "2026-11-30T16:17:23Z",
     commit: "Dock the overlay rail as a full-height left toolbar",
-  },
-  "https://github.com/wrikka/harness": {
-    stars: 0,
-    pushedAt: "2026-12-07T13:04:43Z",
-    commit: "fix(skill): follow-task Scope one-liner — In/Out/lifecycle move to Routes",
   },
   "https://github.com/wrikka/packages": {
     stars: 0,
@@ -44,15 +50,9 @@ export const REPO_META: Record<string, RepoMeta> = {
     pushedAt: "2026-11-09T16:09:12Z",
     commit: "chore: update paths after drive D regroup",
   },
-  "https://github.com/wrikka/ui": {
+  "https://github.com/wrikka/harness": {
     stars: 0,
-    pushedAt: "2026-11-16T16:21:21Z",
-    commit: "feat(ui): ComponentSpec coverage for all 13 categories (978 specs)",
-    release: { tag: "v0.0.1", publishedAt: "2026-09-02T12:34:52Z" },
-  },
-  "https://github.com/wrikka/create-bio-dev": {
-    stars: 0,
-    pushedAt: "2026-12-09T17:42:47Z",
-    commit: "refactor: merge template into root app, drop plugins option, live repo meta",
+    pushedAt: "2026-12-07T13:04:43Z",
+    commit: "fix(skill): follow-task Scope one-liner — In/Out/lifecycle move to Routes",
   },
 };

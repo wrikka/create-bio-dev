@@ -11,7 +11,7 @@ export interface RepoMeta {
 export const REPO_META: Record<string, RepoMeta> = {
   "https://github.com/wrikka/create-bio-dev": {
     stars: 0,
-    pushedAt: "2026-12-09T17:42:47Z",
-    commit: "refactor: merge template into root app, drop plugins option, live repo meta",
+    pushedAt: "2026-12-09T17:56:34Z",
+    commit: "feat: vendor chunking in preset + landing page refresh",
   },
 };
