@@ -1,0 +1,13 @@
+name = "create-bio-dev-demo"
+account_id = "384988241a425d49c5980f2b87b842c9"
+compatibility_date = "2026-08-04"
+compatibility_flags = ["nodejs_compat"]
+main = "./dist/server/server.js"
+
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+head_sampling_rate = 1

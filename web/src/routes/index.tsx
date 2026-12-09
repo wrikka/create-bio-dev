@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/solid-router";
 import { For, onMount } from "solid-js";
 
 const REPO = "https://github.com/wrikka/create-bio-dev";
-const SITE = "https://create-bio-dev.newkubise.workers.dev";
+const SITE = "https://create-bio-dev-demo.newkubise.workers.dev";
 
 const FEATURES = [
   {
@@ -132,27 +132,28 @@ function Terminal(props: { children: string }) {
   );
 }
 
-function BrowserMock() {
+function LivePreview() {
   return (
     <div class="overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-2xl shadow-black/40">
       <div class="flex items-center gap-2 border-b border-border bg-muted/40 px-4 py-2.5">
         <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
         <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
         <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span class="ml-3 flex-1 rounded-md bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
-          my-site.workers.dev
+        <span class="ml-3 flex-1 truncate rounded-md bg-muted px-3 py-1 font-mono text-[11px] text-muted-foreground">
+          create-bio-dev-demo.newkubise.workers.dev
+        </span>
+        <span class="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
+          <span class="i-mdi-circle text-[8px] animate-pulse" />
+          live
         </span>
       </div>
-      <div class="space-y-3 p-6">
-        <div class="mx-auto h-12 w-12 rounded-full bg-gradient-to-br from-primary to-emerald-300" />
-        <div class="mx-auto h-3 w-32 rounded bg-muted-foreground/30" />
-        <div class="mx-auto h-2.5 w-44 rounded bg-muted-foreground/20" />
-        <div class="mx-auto flex max-w-56 flex-col gap-2 pt-3">
-          <div class="h-8 rounded-lg bg-primary/70" />
-          <div class="h-8 rounded-lg bg-muted" />
-          <div class="h-8 rounded-lg bg-muted" />
-        </div>
-      </div>
+      <iframe
+        src={SITE}
+        title="create-bio-dev live demo"
+        loading="lazy"
+        tabIndex={-1}
+        class="pointer-events-none h-[400px] w-full border-0 bg-background"
+      />
     </div>
   );
 }
@@ -261,7 +262,9 @@ import { defineBioDevConfig } from "create-bio-dev/vite";
 export default defineBioDevConfig({
   // plugins: [mdx()],   // extra Vite plugins go here
 });`}</CodeWindow>
-          <BrowserMock />
+          <a href={SITE} target="_blank" rel="noopener noreferrer" class="block transition-transform hover:-translate-y-0.5" title="Open live demo">
+            <LivePreview />
+          </a>
         </div>
 
         <div class="cbd-anim mx-auto mt-12 grid max-w-2xl grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4" style="animation-delay:400ms">
