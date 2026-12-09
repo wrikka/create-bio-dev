@@ -1,10 +1,8 @@
 node_modules/
-template/node_modules/
-template/dist/
-template/src/routeTree.gen.ts
-template/.tanstack/
 dist/
+.wrangler/
+.tanstack/
 web/node_modules/
 web/dist/
-web/src/routeTree.gen.ts
 web/.tanstack/
+web/src/routeTree.gen.ts

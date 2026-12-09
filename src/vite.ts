@@ -1,5 +1,6 @@
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { PluginOption, UserConfig } from "vite";
+import type { UserConfig } from "vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import solid from "vite-plugin-solid";
 import UnoCSS from "unocss/vite";
@@ -7,8 +8,6 @@ import tsconfigPaths from "vite-tsconfig-paths";
 import { bioUnoConfig, type BioUnoOptions } from "./uno.js";
 
 export interface BioDevConfigOptions {
-  /** Extra Vite plugins — appended after the preset's own plugins. */
-  plugins?: PluginOption[];
   /** Pass-through options for @tanstack/solid-start's vite plugin. */
   tanstack?: Parameters<typeof tanstackStart>[0];
   /** UnoCSS cwd override — defaults to the consumer project root. */
@@ -19,9 +18,11 @@ export interface BioDevConfigOptions {
   ssr?: boolean;
 }
 
-const asyncHooksStub = fileURLToPath(
-  new URL("./async-hooks-stub.js", import.meta.url),
-);
+// Works both from src/ (dev, .ts) and dist/ (published, .js).
+const stubJs = fileURLToPath(new URL("./async-hooks-stub.js", import.meta.url));
+const asyncHooksStub = existsSync(stubJs)
+  ? stubJs
+  : fileURLToPath(new URL("./async-hooks-stub.ts", import.meta.url));
 
 /**
  * The whole Vite setup for a create-bio-dev site: TanStack Solid-Start +
@@ -30,7 +31,7 @@ const asyncHooksStub = fileURLToPath(
  *
  * Consumer vite.config.ts is one call:
  *
- *   export default defineBioDevConfig({ plugins: [mdx()] })
+ *   export default defineBioDevConfig()
  */
 export function defineBioDevConfig(options: BioDevConfigOptions = {}): UserConfig {
   return {
@@ -64,7 +65,6 @@ export function defineBioDevConfig(options: BioDevConfigOptions = {}): UserConfi
           return null;
         },
       },
-      ...(options.plugins ?? []),
     ],
     optimizeDeps: {
       exclude: [

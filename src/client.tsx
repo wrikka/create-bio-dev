@@ -1,6 +1,6 @@
 /// <reference types="@tanstack/solid-start" />
 import "virtual:uno.css";
-import "create-bio-dev/theme.css";
+import "./theme.css";
 import { hydrateStart } from "@tanstack/solid-start/client";
 import { StartClient } from "@tanstack/solid-start-client";
 import { hydrate } from "solid-js/web";

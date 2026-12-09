@@ -3,48 +3,40 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
-  "description": "Site factory preset — TanStack Solid-Start + Vite + UnoCSS; a workspace ships just index.tsx + plugin config",
+  "description": "Bio/dev site starter \u2014 TanStack Solid-Start + Vite + UnoCSS preset; the repo root IS the site",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./vite": {
-      "types": "./dist/vite.d.ts",
-      "default": "./dist/vite.js"
-    },
-    "./uno": {
-      "types": "./dist/uno.d.ts",
-      "default": "./dist/uno.js"
-    },
+    ".": "./src/index.ts",
+    "./vite": "./src/vite.ts",
+    "./uno": "./src/uno.ts",
     "./theme.css": "./src/theme.css"
   },
-  "files": [
-    "dist",
-    "src/theme.css",
-    "template",
-    "README.md"
-  ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "dev": "vite",
+    "build": "vite build",
+    "build:preset": "tsc -p tsconfig.build.json",
+    "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "check": "bunx biome lint src"
+    "check": "bunx biome lint src",
+    "deploy": "bun run meta:refresh && bun run build && wrangler deploy",
+    "deploy:staging": "bun run meta:refresh && bun run build && wrangler deploy --env staging",
+    "meta:refresh": "bun scripts/repo-meta.ts"
   },
-  "peerDependencies": {
-    "@iconify-json/mdi": "^1.2.3",
+  "dependencies": {
     "@tanstack/solid-router": "^1.170.43",
     "@tanstack/solid-start": "^1.169.5",
     "@tanstack/solid-start-client": "^1.168.42",
     "@tanstack/start-server-core": "^1.169.45",
+    "solid-js": "^1.9.15"
+  },
+  "devDependencies": {
+    "@iconify-json/mdi": "^1.2.3",
+    "@types/bun": "^1.3.14",
     "@unocss/preset-typography": "^66.7.5",
-    "solid-js": "^1.9.15",
+    "typescript": "^7.0.2",
     "unocss": "^66.8.1",
     "vite": "^8.2.2",
     "vite-plugin-solid": "^2.11.14",
-    "vite-tsconfig-paths": "^6.1.1"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.3.14",
-    "typescript": "^7.0.2"
+    "vite-tsconfig-paths": "^6.1.1",
+    "wrangler": "^4.172.1"
   }
 }

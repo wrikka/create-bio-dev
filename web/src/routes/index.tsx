@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/solid-router";
-import { createSignal, type JSX, onMount } from "solid-js";
+import { createSignal, For, type JSX, onMount, Show } from "solid-js";
+import { REPO_META } from "../lib/repo-meta";
 
 const REPO = "https://github.com/wrikka/create-bio-dev";
 const SITE = "https://create-bio-dev-demo.newkubise.workers.dev";
@@ -30,15 +31,24 @@ const FEATURES = [
   },
 ] as const;
 
+const REPO_URL = "https://github.com/wrikka/create-bio-dev";
+
+const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+function timeAgo(iso: string) {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return "—";
+  const s = (t - Date.now()) / 1000;
+  const abs = Math.abs(s);
+  if (abs < 3600) return rtf.format(Math.round(s / 60), "minute");
+  if (abs < 86400) return rtf.format(Math.round(s / 3600), "hour");
+  return rtf.format(Math.round(s / 86400), "day");
+}
+
 const VITE_CONFIG_TEXT = `// vite.config.ts
 import { defineBioDevConfig } from "create-bio-dev/vite";
 
 export default defineBioDevConfig({
-  plugins: [
-    // mdx(),                 // content
-    // @vitejs/plugin-pwa,    // offline support
-    // vite-plugin-sitemap,   // seo
-  ],
   tanstack: {},             // TanStack Start overrides
   uno: {},                  // UnoCSS overrides
   port: undefined,          // dev server port
@@ -296,6 +306,34 @@ function Home() {
               </>
             }</code></pre>
           </div>
+          <Show when={REPO_META[REPO_URL]}>
+            {(meta) => (
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted-foreground transition-colors hover:text-primary"
+              >
+                <span class="inline-flex items-center gap-1">
+                  <span class="i-mdi-star-outline" />
+                  {meta().stars}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <span class="i-mdi-history" />
+                  pushed {timeAgo(meta().pushedAt)}
+                </span>
+                <Show when={meta().release}>
+                  {(r) => (
+                    <span class="inline-flex items-center gap-1 text-primary">
+                      <span class="i-mdi-tag-outline" />
+                      {r().tag}
+                    </span>
+                  )}
+                </Show>
+                <span class="max-w-56 truncate text-muted-foreground/60">↳ {meta().commit}</span>
+              </a>
+            )}
+          </Show>
         </div>
 
         <LiveDemo />
@@ -341,14 +379,14 @@ function Home() {
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <span class="i-mdi-check text-xs" />
                 </span>
-                <code class="font-mono text-[13px] text-foreground">plugins</code> — add Vite plugins (mdx, pwa, …)
+                <code class="font-mono text-[13px] text-foreground">tanstack</code> /{" "}
+                <code class="font-mono text-[13px] text-foreground">uno</code> — override sub-configs
               </li>
               <li class="flex items-center gap-2.5">
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <span class="i-mdi-check text-xs" />
                 </span>
-                <code class="font-mono text-[13px] text-foreground">tanstack</code> /{" "}
-                <code class="font-mono text-[13px] text-foreground">uno</code> — override sub-configs
+                <code class="font-mono text-[13px] text-foreground">port</code> — dev server port
               </li>
               <li class="flex items-center gap-2.5">
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
@@ -365,17 +403,6 @@ function Home() {
               {"\n\n"}
               <K>export default</K> <P>defineBioDevConfig</P>
               <P>({"{"}</P>
-              {"\n  "}
-              <S>"plugins"</S>
-              <P>:</P> [
-              {"\n    "}
-              <C>{"// mdx(),"}</C>
-              {"\n    "}
-              <C>{"// @vitejs/plugin-pwa,"}</C>
-              {"\n    "}
-              <C>{"// vite-plugin-sitemap,"}</C>
-              {"\n  "}
-              <P>],</P>
               {"\n  "}
               <S>"tanstack"</S>
               <P>:</P> {}<C>{"  // TanStack Start overrides"}</C>
