@@ -30,12 +30,6 @@ const FEATURES = [
   },
 ] as const;
 
-const EXPORTS = [
-  { path: "create-bio-dev/vite", desc: "defineBioDevConfig({ plugins, tanstack, uno, port })" },
-  { path: "create-bio-dev/uno", desc: "bioUnoConfig({ cwd }) — UnoCSS standalone" },
-  { path: "create-bio-dev/theme.css", desc: "Token stylesheet — light/dark + daypart accent" },
-] as const;
-
 const VITE_CONFIG_TEXT = `// vite.config.ts
 import { defineBioDevConfig } from "create-bio-dev/vite";
 
@@ -151,7 +145,7 @@ function Home() {
         <nav class="flex items-center gap-1 text-xs">
           <a href="#demo" class="btn-ghost px-3 py-1.5">Demo</a>
           <a href="#features" class="btn-ghost px-3 py-1.5">Features</a>
-          <a href="#plugin" class="btn-ghost px-3 py-1.5">Plugin</a>
+          <a href="#customize" class="btn-ghost px-3 py-1.5">Customize</a>
           <a href={REPO} target="_blank" rel="noopener noreferrer" class="btn-ghost px-3 py-1.5">
             <span class="i-mdi-github" />
             Star
@@ -254,23 +248,28 @@ function Home() {
         </div>
       </section>
 
-      {/* vite plugin */}
-      <section id="plugin" class="scroll-mt-6 border-t border-border bg-surface/40">
+      {/* customize */}
+      <section id="customize" class="scroll-mt-6 border-t border-border bg-surface/40">
         <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 lg:grid-cols-2">
           <div>
-            <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">vite plugin</p>
-            <h2 class="text-2xl font-medium tracking-tight text-foreground">One plugin call, full stack</h2>
+            <p class="mb-2 font-mono text-[11px] uppercase tracking-widest text-primary">customize</p>
+            <h2 class="text-2xl font-medium tracking-tight text-foreground">The preset is a starting point — everything is yours to change</h2>
             <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-              <code class="font-mono text-primary">defineBioDevConfig()</code> returns a complete Vite config —
-              TanStack Start plugin, Solid JSX, SSR build, UnoCSS, hydration fixes. Every option is optional; add
-              your own Vite plugins through <code class="font-mono text-primary">plugins</code>.
+              Routes, plugins, theme tokens, dev port — override any layer without forking the preset. Upstream
+              fixes keep flowing in.
             </p>
-            <ul class="mt-5 space-y-2 text-sm text-muted-foreground">
+            <ul class="mt-5 space-y-2.5 text-sm text-muted-foreground">
               <li class="flex items-center gap-2.5">
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <span class="i-mdi-check text-xs" />
                 </span>
-                <code class="font-mono text-[13px] text-foreground">plugins</code> — extra Vite plugins (mdx, pwa, …)
+                <code class="font-mono text-[13px] text-foreground">src/routes/*.tsx</code> — your pages & layouts
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
+                  <span class="i-mdi-check text-xs" />
+                </span>
+                <code class="font-mono text-[13px] text-foreground">plugins</code> — add Vite plugins (mdx, pwa, …)
               </li>
               <li class="flex items-center gap-2.5">
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
@@ -283,7 +282,7 @@ function Home() {
                 <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
                   <span class="i-mdi-check text-xs" />
                 </span>
-                <code class="font-mono text-[13px] text-foreground">port</code> — dev server port
+                <code class="font-mono text-[13px] text-foreground">theme.css</code> — colors, tokens, dark mode
               </li>
             </ul>
           </div>
@@ -316,19 +315,6 @@ function Home() {
               <P>;</P>
             </>
           </CodeBlock>
-        </div>
-      </section>
-
-      {/* exports */}
-      <section class="mx-auto max-w-6xl px-6 py-16">
-        <h2 class="text-2xl font-medium tracking-tight text-foreground">Three exports</h2>
-        <div class="mt-6 max-w-3xl divide-y divide-border overflow-hidden rounded-xl border border-border">
-          {EXPORTS.map((e) => (
-            <div class="bg-surface px-5 py-4">
-              <code class="block font-mono text-xs text-primary">{e.path}</code>
-              <span class="mt-1 block text-xs text-muted-foreground">{e.desc}</span>
-            </div>
-          ))}
         </div>
       </section>
 
